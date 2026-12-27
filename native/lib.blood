@@ -1,0 +1,52 @@
+namespace textstride
+
+// Pack each validated UTF-8 scalar into an injective four-byte comparison key.
+priv fn keys(src: [u8]) -> Vec<u32> {
+    let out: Vec<u32> = []
+    let i: u64 = 0
+    while i < src.len {
+        let key = src[i].to_u32()
+        i += 1
+        while i < src.len && (src[i] & 192) == 128 {
+            key = (key << 8) | src[i].to_u32()
+            i += 1
+        }
+        out.push(key)
+    }
+    out
+}
+
+// Only the diagonal band within the caller's edit budget can produce a match.
+priv fn band(a: [u32], b: [u32], limit: u64) -> i32 {
+    if a.len - b.len > limit { return (limit+1).to_i32() }
+    if b.len == 0 { return a.len.to_i32() }
+    let row = Vec.filled<u64>(b.len + 1, limit+1)
+    for j in 0..std.num.min(limit,b.len)+1 { row[j] = j }
+    for i in 1..a.len+1 {
+        let left = if i > limit { i - limit } else { 1 }
+        let right = std.num.min(i + limit,b.len)
+        let diagonal = row[left-1]
+        row[left-1] = if left == 1 { i } else { limit + 1 }
+        let best = limit + 1
+        for j in left..right+1 {
+            let old = row[j]
+            let sub = if a[i-1] == b[j-1] { diagonal } else { diagonal+1 }
+            row[j] = std.num.min(sub, 1 + std.num.min(row[j-1],old))
+            best = std.num.min(best,row[j])
+            diagonal = old
+        }
+        if best > limit { return (limit+1).to_i32() }
+    }
+    std.num.min(row[b.len],limit+1).to_i32()
+}
+
+@export("ts_distance")
+pub fn distance(left: [u8], right: [u8], cutoff: u32) -> i32 {
+    if left.len > 16384 || right.len > 16384 ||
+       !std.bytes.is_valid_utf8(left) || !std.bytes.is_valid_utf8(right) { return -1 }
+    let a = keys(left)
+    let b = keys(right)
+    if a.len() > 4096 || b.len() > 4096 { return -1 }
+    let limit = std.num.min(cutoff.to_u64(),4096)
+    if a.len() >= b.len() { band(a,b,limit) } else { band(b,a,limit) }
+}

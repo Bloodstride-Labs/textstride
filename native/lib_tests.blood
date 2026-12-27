@@ -1,0 +1,13 @@
+namespace textstride
+
+test "scalar distance and cutoffs" {
+    assert distance("kitten","sitting",9) == 3
+    assert distance("résumé","resume",8) == 2
+    assert distance("","☀",3) == 1
+    assert distance("four","zero",1) == 2
+    assert distance("you","you",0) == 0
+}
+test "invalid input" {
+    let bytes: Vec<u8> = [255]
+    assert distance(bytes,"",2) == -1
+}
