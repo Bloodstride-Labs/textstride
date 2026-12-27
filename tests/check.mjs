@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createTextstride} from '../web/textstride.mjs'
+const lib=await createTextstride(await readFile(new URL('../web/textstride.wasm',import.meta.url)))
+function reference(left,right){
+  const a=[...left],b=[...right]
+  let prev=Array.from({length:b.length+1},(_,i)=>i)
+  for(let i=0;i<a.length;i++){
+    let row=[i+1]
+    for(let j=0;j<b.length;j++)row.push(Math.min(prev[j+1]+1,row[j]+1,prev[j]+Number(a[i]!==b[j])))
+    prev=row
+  }
+  return prev[b.length]
+}
+let seed=42
+const random=()=>seed=(Math.imul(seed,1664525)+1013904223)>>>0
+function word(){return Array.from({length:random()%24},()=>['x','ü','a','😁','中'][random()%5]).join('')}
+for(let i=0;i<500;i++){
+  const a=word(),b=word(),expect=reference(a,b)
+  for(const k of [0,1,2,4,8,4096])assert.equal(lib.distance(a,b,k),Math.min(expect,k+1))
+}
+assert.deepEqual(lib.rank('cat',['bat','cot','cat','kitten'],1).map(x=>x.index),[2,0,1])
+assert.throws(()=>lib.distance('x'.repeat(4097),'a'))
+
+console.log('Textstride checks passed')
