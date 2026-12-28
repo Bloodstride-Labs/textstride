@@ -96,3 +96,7 @@ Build `const db = api.index(labels)` and call `db.top(query,{cutoff:2,limit:5})`
 ## Find groups of likely duplicates
 
 `api.duplicateGroups(labels,{cutoff:1,maxPairs:250000})` returns original row IDs grouped by connectivity. Exact normalized duplicates share a representative. For other rows the Blood distance kernel evaluates only compatible length buckets. Chains are transitive, so two labels in one group may differ by more than the cutoff. Treat these as review groups before changing data. The result is ordered by earliest source position. The operation rejects the entire request if it would exceed the comparison budget.
+
+## Link two record sets without reusing a match
+
+Call `api.linkRecords(left,right,{field:'name',block:'region',cutoff:2,margin:1})`. Both sides must have the chosen string field. An optional exact string block restricts candidates before ranking. A match must be the unique preferred choice in both directions. Ties and competing choices go to review. Results use original positions, include candidate IDs and distances and list unclaimed right rows. The comparison budget counts both directions. No records are mutated or automatically merged.

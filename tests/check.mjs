@@ -63,3 +63,13 @@ console.log('Textstride checks passed')
   assert.throws(()=>lib.duplicateGroups(items,{maxPairs:1}),/budget/)
   assert.deepEqual(lib.duplicateGroups([]).groups,[])
 }
+
+{
+  const left=[{n:'Ada',region:'x'},{n:'ada',region:'x'},{n:'Ada',region:'y'},{n:'Lee',region:'z'}]
+  const right=[{n:'Ada',region:'y'},{n:'Ada',region:'x'}]
+  const r=lib.linkRecords(left,right,{field:'n',block:'region',cutoff:0})
+  assert.deepEqual(r.rows.map(x=>x.status),['review','review','matched','unmatched'])
+  assert.equal(r.rows[2].right,0)
+  assert.deepEqual(r.unmatchedRight,[1])
+  assert.throws(()=>lib.linkRecords(left,right,{field:'n',maxPairs:3}))
+}

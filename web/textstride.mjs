@@ -171,5 +171,44 @@ export async function createTextstride(source = new URL('./textstride.wasm', imp
     }
     return {comparisons,groups:[...groups.values()]}
   }
-  return {distance,rank,index,reconcile,duplicateGroups}
+
+  function linkRecords(left,right,{field,block,cutoff=2,margin=1,maxPairs=1000000}={}){
+    if(!Array.isArray(left)||!Array.isArray(right)||left.length>100000||right.length>100000||
+       typeof field!=='string'||!field||block!==undefined&&typeof block!=='string'||
+       !Number.isSafeInteger(maxPairs)||maxPairs<1||!Number.isInteger(cutoff)||cutoff<0||cutoff>100||
+       !Number.isInteger(margin)||margin<1||margin>100)throw TypeError('Invalid linkage options')
+    const buckets=new Map()
+    function assign(records,side){
+      for(const [row,record] of records.entries()){
+        if(!record||!Object.hasOwn(record,field)||typeof record[field]!=='string'||
+           !record[field].trim()||record[field].length>1024||!record[field].isWellFormed()||
+           block!==undefined&&(!Object.hasOwn(record,block)||typeof record[block]!=='string'))
+          throw TypeError('Invalid '+side+' record '+row)
+        const key=block===undefined?'':record[block]
+        if(!buckets.has(key))buckets.set(key,{left:[],right:[]})
+        buckets.get(key)[side].push(row)
+      }
+    }
+    assign(left,'left');assign(right,'right')
+    let comparisons=0
+    const rows=left.map((_,index)=>({index,status:'unmatched',right:null}))
+    const used=new Set()
+    for(const ids of buckets.values()){
+      if(!ids.left.length||!ids.right.length)continue
+      comparisons+=2*ids.left.length*ids.right.length
+      if(comparisons>maxPairs)throw RangeError('Pair budget exceeded')
+      const a=ids.left.map(i=>left[i][field]),b=ids.right.map(i=>right[i][field])
+      const forward=reconcile(b,a,{cutoff,margin,maxPairs}),reverse=reconcile(a,b,{cutoff,margin,maxPairs})
+      for(const [i,hit] of forward.entries()){
+        if(hit.status==='unmatched')continue
+        const item=rows[ids.left[i]]
+        item.candidates=hit.candidates.map(c=>({index:ids.right[c.index],distance:c.distance}))
+        if(hit.index===null||reverse[hit.index].index!==i){item.status='review';continue}
+        item.status='matched';item.right=ids.right[hit.index]
+        used.add(item.right)
+      }
+    }
+    return {rows,unmatchedRight:[...right.keys()].filter(i=>!used.has(i)),comparisons}
+  }
+  return {distance,rank,index,reconcile,duplicateGroups,linkRecords}
 }
