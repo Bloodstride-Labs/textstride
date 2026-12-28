@@ -4,6 +4,13 @@ Match misspelled labels using Unicode edit distance, a distance cutoff and stabl
 
 [Live example](https://bloodstride-labs.vercel.app/textstride) · [C header](textstride.h) · [Kernel](native/lib.blood) · [Contribute](CONTRIBUTING.md)
 
+
+**[Open the workbench · Reconcile product labels](https://textstride.vercel.app/workbench/)**
+
+Compare imported names with your approved catalog. Flag ties for human review and export a decision queue without changing the original text. Use one label per line. Matching normalizes case, spaces and Unicode. Up to 250,000 label comparisons.
+
+For a local preview, run `python -m http.server 8000 --bind 127.0.0.1 --directory web` from this checkout and open [the local workbench](http://127.0.0.1:8000/workbench/). Run `node tests/workbench.mjs` to exercise the sample and error cases.
+
 ## Reconcile imported labels against a canonical catalog
 
 Produce an audit of exact matches, unique spelling suggestions, ambiguous ties and unmatched labels. Keep the original text and catalog indexes so a reviewer can check suggestions before importing.
