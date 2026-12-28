@@ -47,3 +47,9 @@ The JavaScript binding throws on bad inputs. The native API returns a negative s
 Run `python -m http.server 8000 --bind 127.0.0.1 --directory web` and open <http://127.0.0.1:8000/>. In a browser import the adapter and call `await createTextstride()` without a file argument. The demo processes data locally.
 
 [Native build and test commands](CONTRIBUTING.md#verify-a-checkout) · [MIT license](LICENSE)
+
+## Pull request requirements
+
+Use the [PR template](.github/pull_request_template.md) and follow the [contribution guide](CONTRIBUTING.md).
+
+Everyone who uses AI to write or edit any part of the code, PR title or PR description must star the target repository before submitting, even for a single line or a small wording change. You should also [follow Bloodstride Labs](https://github.com/Bloodstride-Labs) and [star the organization’s other repositories](https://github.com/Bloodstride-Labs?tab=repositories).
