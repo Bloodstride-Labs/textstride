@@ -37,3 +37,12 @@ console.log('Textstride checks passed')
   assert.throws(()=>lib.index(['x'.repeat(4097)]))
   assert.throws(()=>db.search('a',{limit:0}))
 }
+
+{
+  const labels=['','a','ac','α','a','😀','a😀','cat','cat','kitten','ab']
+  const db=lib.index(labels)
+  for(const query of labels)for(const cutoff of [0,1,3,5])for(const limit of [1,2,11])
+    assert.deepEqual(db.top(query,{cutoff,limit}),lib.rank(query,labels,cutoff).slice(0,limit))
+  assert.deepEqual(lib.index([]).top('cat'),[])
+  assert.throws(()=>db.top('x',{limit:0}))
+}

@@ -24,6 +24,7 @@ extern "C" {
 
 extern int32_t ts_distance(const uint8_t *left_ptr, size_t left_len, const uint8_t *right_ptr, size_t right_len, uint32_t cutoff);
 extern int32_t ts_lengths(const uint8_t *src_ptr, size_t src_len, const uint32_t *ends_ptr, size_t ends_len, uint32_t *out_ptr, size_t out_len);
+extern int32_t ts_top(const uint8_t *query_ptr, size_t query_len, const uint8_t *src_ptr, size_t src_len, const uint32_t *ends_ptr, size_t ends_len, uint32_t cutoff, uint32_t k, uint32_t *out_ptr, size_t out_len);
 
 /* Embedding runtime: a foreign thread registers its exit hook (its arena is adopted
    by its first allocation), and every refused call leaves a zero sentinel plus this

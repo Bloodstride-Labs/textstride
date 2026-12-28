@@ -72,3 +72,44 @@ pub fn lengths(src: [u8], ends: [u32], mut out: [u32]) -> i32 {
     if start != src.len { return -1 }
     ends.len.to_i32()
 }
+
+// Sorted pairs of original row ID and distance. Earlier rows win ties.
+@export("ts_top")
+pub fn top(query: [u8], src: [u8], ends: [u32], cutoff: u32, k: u32, mut out: [u32]) -> i32 {
+    let limit = k.to_u64()
+    if limit==0 || limit>1024 || cutoff>4096 || out.len<2*limit ||
+       query.len>16384 || !std.bytes.is_valid_utf8(query) || ends.len>1000000 { return -1 }
+    let sizes = Vec.filled<u32>(ends.len,0)
+    if lengths(src,ends,mut sizes)<0 { return -1 }
+    let needle = keys(query)
+    if needle.len()>4096 { return -1 }
+    let start: u64 = 0
+    let used: u64 = 0
+    let bound = cutoff.to_u64()
+    for i in 0..ends.len {
+        let stop = ends[i].to_u64()
+        let width = sizes[i].to_u64()
+        if width<=needle.len()+bound && needle.len()<=width+bound {
+            let label = keys(src[start..stop])
+            let score = if width>=needle.len() { band(label,needle,bound) } else { band(needle,label,bound) }
+            if score>=0 && score.to_u64()<=bound {
+                let pos = used
+                while pos>0 && out[2*pos-1]>score.to_u32() {
+                    if pos<limit {
+                        out[2*pos]=out[2*pos-2]
+                        out[2*pos+1]=out[2*pos-1]
+                    }
+                    pos-=1
+                }
+                if pos<limit {
+                    out[2*pos]=i.to_u32()
+                    out[2*pos+1]=score.to_u32()
+                    if used<limit { used+=1 }
+                    if used==limit { bound=out[2*used-1].to_u64() }
+                }
+            }
+        }
+        start=stop
+    }
+    used.to_i32()
+}
