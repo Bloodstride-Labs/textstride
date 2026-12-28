@@ -4,6 +4,18 @@ Match misspelled labels using Unicode edit distance, a distance cutoff and stabl
 
 [Live example](https://bloodstride-labs.vercel.app/textstride) · [C header](textstride.h) · [Kernel](native/lib.blood) · [Contribute](CONTRIBUTING.md)
 
+## Reconcile imported labels against a canonical catalog
+
+Produce an audit of exact matches, unique spelling suggestions, ambiguous ties and unmatched labels. Keep the original text and catalog indexes so a reviewer can check suggestions before importing.
+
+~~~sh
+node tools/reconcile.mjs examples/input.json
+~~~
+
+Run from the repository root with Node.js 22 or newer. The result goes to standard output. Redirect it to a new file to use it in another tool. The command accepts regular files up to 8 MiB. Supply catalog and queries arrays and an optional edit cutoff from 0 to 8. Matching uses NFC normalization, collapsed whitespace and lowercase spelling. Exact refers to normalized text. Equal best candidates are all retained. Use nonempty labels up to 512 UTF-16 units and at most 250,000 comparisons.
+
+Import the named function `run` from `./tools/reconcile.mjs` for programmatic use. See [the workflow tests](tests/workflow.mjs) for input and output examples.
+
 ## Quickstart
 
 Use Node 22 or newer. The WebAssembly module is included.
