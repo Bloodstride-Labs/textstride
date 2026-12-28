@@ -1,0 +1,26 @@
+{
+  "name": "@bloodstride-labs/textstride",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:Bloodstride-Labs/textstride",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./node.mjs",
+    "./workflow": "./tools/reconcile.mjs",
+    "./kernel.wasm": "./web/textstride.wasm",
+    "./browser": "./web/textstride.mjs"
+  },
+  "files": [
+    "web/textstride.wasm",
+    "tools/reconcile.mjs",
+    "node.mjs",
+    "LICENSE",
+    "README.md",
+    "web/workbench/bridge.mjs",
+    "web/textstride.mjs"
+  ]
+}

@@ -12,3 +12,10 @@ assert.equal(run({catalog:['A','a'],queries:['a']})[0].status,'ambiguous')
 assert.throws(()=>run({...input,cutoff:-1}))
 
 console.log('textstride workflow checks passed')
+
+const aliases=[{query:'CUT',index:0,label:'Cat'}]
+assert.equal(run({...input,aliases})[1].status,'approved')
+assert.equal(run({...input,aliases})[1].query,'cut')
+assert.throws(()=>run({...input,aliases:[...aliases,{...aliases[0],query:' cut '}]}))
+assert.throws(()=>run({...input,aliases,catalog:['Cot','Cat']}))
+assert.throws(()=>run({...input,aliases:[{query:'cat',index:99}]}))
