@@ -20,6 +20,10 @@ for(let i=0;i<500;i++){
   for(const k of [0,1,2,4,8,4096])assert.equal(lib.distance(a,b,k),Math.min(expect,k+1))
 }
 assert.deepEqual(lib.rank('cat',['bat','cot','cat','kitten'],1).map(x=>x.index),[2,0,1])
+const labels=['cat','cut','cat','dog']
+const exact=[{label:'cat',index:0,distance:0},{label:'cat',index:2,distance:0}]
+assert.deepEqual(lib.rank('cat',labels,0),exact)
+assert.deepEqual(lib.rank('cat',labels,1),[...exact,{label:'cut',index:1,distance:1}])
 assert.throws(()=>lib.distance('x'.repeat(4097),'a'))
 
 console.log('Textstride checks passed')
