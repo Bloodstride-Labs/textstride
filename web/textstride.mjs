@@ -113,5 +113,25 @@ export async function createTextstride(source = new URL('./textstride.wasm', imp
     }
     return {search,top,size:n}
   }
-  return {distance,rank,index}
+
+  function reconcile(labels,queries,{cutoff=2,margin=1,maxPairs=1000000}={}){
+    const valid=v=>typeof v==='string'&&v.length<=1024&&v.isWellFormed()&&v.trim().length>0
+    if(!Array.isArray(labels)||!Array.isArray(queries)||!labels.length||
+       labels.length>100000||queries.length>100000||!Number.isSafeInteger(maxPairs)||maxPairs<1||
+       labels.length*queries.length>maxPairs||!Array.from(labels).every(valid)||!Array.from(queries).every(valid)||
+       !Number.isInteger(cutoff)||cutoff<0||cutoff>100||!Number.isInteger(margin)||margin<1||margin>100)
+      throw RangeError('Check labels and reconciliation budget')
+    const normalize=s=>s.trim().replace(/\s+/gu,' ').normalize('NFC').toLowerCase()
+    const lookup=index(labels.map(normalize))
+    return queries.map((query,row)=>{
+      const ranked=lookup.top(normalize(query),{cutoff:cutoff+margin-1,limit:2})
+      const candidates=ranked.map(({index,distance})=>({index,label:labels[index],distance}))
+      const [best,next]=candidates
+      if(!best||best.distance>cutoff)return {row,query,status:'unmatched',index:null,candidates:[]}
+      const gap=next?next.distance-best.distance:null
+      const ambiguous=gap!==null&&gap<margin
+      return {row,query,status:ambiguous?'review':'matched',index:ambiguous?null:best.index,candidates}
+    })
+  }
+  return {distance,rank,index,reconcile}
 }

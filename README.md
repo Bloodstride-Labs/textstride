@@ -88,3 +88,7 @@ In a Windows v26.2.0 Node process with 1827 USGS location labels, building took 
 ## Return only the best matches
 
 Build `const db = api.index(labels)` and call `db.top(query,{cutoff:2,limit:5})`. The packed catalog is copied into Wasm per query. Blood validates cumulative byte offsets, prunes by Unicode scalar length and maintains at most 1,024 ranked candidates. Equal distances use original row order. The kernel retains one length per input label. For large limits or queries that prune most candidates, compare against db.search on your own data before choosing.
+
+## Separate ambiguous labels for human review
+
+`api.reconcile(['desk','disk'],['desk','dusk','boat'],{cutoff:1})` returns matched, review and unmatched rows. Normalization trims and collapses whitespace, applies NFC and lowercases. Blood ranks the two best candidates and retains original source IDs. A gap smaller than margin sends a row to review, even if the second candidate is just beyond the cutoff. The default gap is one edit. Review and unmatched rows never receive an automatic ID. The default budget is one million candidate pairs.
