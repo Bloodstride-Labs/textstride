@@ -92,3 +92,7 @@ Build `const db = api.index(labels)` and call `db.top(query,{cutoff:2,limit:5})`
 ## Separate ambiguous labels for human review
 
 `api.reconcile(['desk','disk'],['desk','dusk','boat'],{cutoff:1})` returns matched, review and unmatched rows. Normalization trims and collapses whitespace, applies NFC and lowercases. Blood ranks the two best candidates and retains original source IDs. A gap smaller than margin sends a row to review, even if the second candidate is just beyond the cutoff. The default gap is one edit. Review and unmatched rows never receive an automatic ID. The default budget is one million candidate pairs.
+
+## Find groups of likely duplicates
+
+`api.duplicateGroups(labels,{cutoff:1,maxPairs:250000})` returns original row IDs grouped by connectivity. Exact normalized duplicates share a representative. For other rows the Blood distance kernel evaluates only compatible length buckets. Chains are transitive, so two labels in one group may differ by more than the cutoff. Treat these as review groups before changing data. The result is ordered by earliest source position. The operation rejects the entire request if it would exceed the comparison budget.
