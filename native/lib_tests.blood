@@ -18,3 +18,12 @@ test "lengths respect UTF-8 scalar boundaries" {
     assert lengths("αb",ends,mut out)==3 && out[0]==0 && out[1]==1
     assert lengths("abc",ends,mut out)==3 && out[1]==2
 }
+
+test "stable bounded rank" {
+    let ends: Vec<u32> = [3,6,9]
+    let out = Vec.filled<u32>(4,99)
+    assert top("cat","batcatcat",ends,2,2,mut out)==2
+    assert out[0]==1 && out[1]==0 && out[2]==2 && out[3]==0
+    ends[2]=7
+    assert top("cat","batcatcat",ends,2,2,mut out)<0
+}

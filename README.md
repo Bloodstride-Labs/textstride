@@ -84,3 +84,7 @@ The reconciliation input accepts an optional aliases array. For example, `{"quer
 Build `const db = api.index(labels)` once, then use `db.search(query, {cutoff:2, limit:5})`. Results include matches, evaluated and skipped counts. Blood counts UTF-8 scalar lengths in one packed batch. The adapter skips buckets whose length difference exceeds the edit budget, then calls the same Blood distance kernel as exhaustive ranking. Ties keep the original input order. Normalize before indexing if desired. The index snapshots up to one million labels, 24 MiB encoded and 4,096 scalars per string. Broad cutoffs can still evaluate and sort every label.
 
 In a Windows v26.2.0 Node process with 1827 USGS location labels, building took 8.27 ms. 24 top-20 queries took 109.68 ms in total and skipped 29778 candidate evaluations. Every result matched exhaustive ranking at cutoffs 0, 1 and 3. Process peak RSS including the comparison and JSON checks was 58248 KiB. Single local run, no warmup.
+
+## Return only the best matches
+
+Build `const db = api.index(labels)` and call `db.top(query,{cutoff:2,limit:5})`. The packed catalog is copied into Wasm per query. Blood validates cumulative byte offsets, prunes by Unicode scalar length and maintains at most 1,024 ranked candidates. Equal distances use original row order. The kernel retains one length per input label. For large limits or queries that prune most candidates, compare against db.search on your own data before choosing.
