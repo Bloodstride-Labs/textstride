@@ -50,3 +50,25 @@ pub fn distance(left: [u8], right: [u8], cutoff: u32) -> i32 {
     let limit = std.num.min(cutoff.to_u64(),4096)
     if a.len() >= b.len() { band(a,b,limit) } else { band(b,a,limit) }
 }
+
+// Cache scalar lengths once per packed UTF-8 catalog.
+@export("ts_lengths")
+pub fn lengths(src: [u8], ends: [u32], mut out: [u32]) -> i32 {
+    if out.len < ends.len || ends.len > 1000000 { return -1 }
+    let start: u64 = 0
+    for i in 0..ends.len {
+        let stop = ends[i].to_u64()
+        if stop < start || stop > src.len || stop-start > 16384 { return -1 }
+        let label = src[start..stop]
+        if !std.bytes.is_valid_utf8(label) { return -1 }
+        let count: u32 = 0
+        for j in 0..label.len {
+            if (label[j] & 192) != 128 { count += 1 }
+        }
+        if count > 4096 { return -1 }
+        out[i] = count
+        start = stop
+    }
+    if start != src.len { return -1 }
+    ends.len.to_i32()
+}
