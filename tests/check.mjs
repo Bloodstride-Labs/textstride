@@ -55,3 +55,11 @@ console.log('Textstride checks passed')
   assert.equal(lib.reconcile(['desk','disk'],['desk'],{cutoff:0,margin:2})[0].status,'review')
   assert.throws(()=>lib.reconcile(['a','b'],['a'],{maxPairs:1}))
 }
+
+{
+  const items=['CAT','dog','cot','dot','cat','desk']
+  assert.deepEqual(lib.duplicateGroups(items).groups,[[0,1,2,3,4],[5]])
+  assert.deepEqual(lib.duplicateGroups([' Café','CAFE\u0301','cafe'],{cutoff:0,maxPairs:0}).groups,[[0,1],[2]])
+  assert.throws(()=>lib.duplicateGroups(items,{maxPairs:1}),/budget/)
+  assert.deepEqual(lib.duplicateGroups([]).groups,[])
+}

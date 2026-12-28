@@ -133,5 +133,43 @@ export async function createTextstride(source = new URL('./textstride.wasm', imp
       return {row,query,status:ambiguous?'review':'matched',index:ambiguous?null:best.index,candidates}
     })
   }
-  return {distance,rank,index,reconcile}
+
+  function duplicateGroups(labels,{cutoff=1,maxPairs=250000}={}){
+    if(!Array.isArray(labels)||labels.length>100000||!Number.isInteger(cutoff)||cutoff<0||cutoff>16||
+       !Number.isSafeInteger(maxPairs)||maxPairs<0)throw RangeError('Invalid grouping budget')
+    const parent=Uint32Array.from(labels.keys())
+    const find=i=>{
+      while(i!==parent[i]){parent[i]=parent[parent[i]];i=parent[i]}
+      return i
+    }
+    const bins=new Map(),exact=new Map()
+    let comparisons=0
+    for(const [i,label] of labels.entries()){
+      if(typeof label!=='string'||!label.trim()||!label.isWellFormed()||label.length>1024)
+        throw TypeError('Invalid label at row '+i)
+      const key=label.trim().replace(/\s+/gu,' ').normalize('NFC').toLowerCase()
+      if(exact.has(key)){parent[i]=find(exact.get(key));continue}
+      const size=Array.from(key).length
+      if(cutoff)for(let n=size-cutoff;n<=size+cutoff;n++){
+        for(const [other,j] of bins.get(n)??[]){
+          if(++comparisons>maxPairs)throw RangeError('Comparison budget exceeded')
+          if(distance(key,other,cutoff)<=cutoff){
+            const a=find(i),b=find(j)
+            parent[Math.max(a,b)]=Math.min(a,b)
+          }
+        }
+      }
+      if(!bins.has(size))bins.set(size,[])
+      bins.get(size).push([key,i])
+      exact.set(key,i)
+    }
+    const groups=new Map()
+    for(let i=0;i<labels.length;i++){
+      const root=find(i)
+      if(!groups.has(root))groups.set(root,[])
+      groups.get(root).push(i)
+    }
+    return {comparisons,groups:[...groups.values()]}
+  }
+  return {distance,rank,index,reconcile,duplicateGroups}
 }
