@@ -46,3 +46,12 @@ console.log('Textstride checks passed')
   assert.deepEqual(lib.index([]).top('cat'),[])
   assert.throws(()=>db.top('x',{limit:0}))
 }
+
+{
+  const rows=lib.reconcile(['ABC','abc','desk','disk'],['Abc','desk','dusk','missing'],{cutoff:1})
+  assert.deepEqual(rows.map(x=>x.status),['review','matched','review','unmatched'])
+  assert.deepEqual(rows[0].candidates.map(x=>x.index),[0,1])
+  assert.equal(rows[1].index,2)
+  assert.equal(lib.reconcile(['desk','disk'],['desk'],{cutoff:0,margin:2})[0].status,'review')
+  assert.throws(()=>lib.reconcile(['a','b'],['a'],{maxPairs:1}))
+}
