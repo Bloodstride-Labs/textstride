@@ -1,5 +1,5 @@
 Package {
     name: "textstride"
     version: "0.1.0"
-    ffi: Ffi { symbols: ["ts_distance"] }
+    ffi: Ffi { symbols: ["ts_distance", "ts_lengths"] }
 }

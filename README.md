@@ -76,3 +76,9 @@ The workflow subpath exports run for the file workflow. Use `python tests/packag
 ## Reapply verified aliases
 
 The reconciliation input accepts an optional aliases array. For example, `{"query":"MNT","index":0,"label":"Mint Tea"}` maps a spelling to the exact zero-based catalog entry after a human decision. Approved rows retain their input spelling and have status approved with a null edit distance. A changed target label, missing ID or duplicate normalized query fails before matching. Review and regenerate the mapping if you reorder the catalog.
+
+## Reuse a catalog
+
+Build `const db = api.index(labels)` once, then use `db.search(query, {cutoff:2, limit:5})`. Results include matches, evaluated and skipped counts. Blood counts UTF-8 scalar lengths in one packed batch. The adapter skips buckets whose length difference exceeds the edit budget, then calls the same Blood distance kernel as exhaustive ranking. Ties keep the original input order. Normalize before indexing if desired. The index snapshots up to one million labels, 24 MiB encoded and 4,096 scalars per string. Broad cutoffs can still evaluate and sort every label.
+
+In a Windows v26.2.0 Node process with 1827 USGS location labels, building took 8.27 ms. 24 top-20 queries took 109.68 ms in total and skipped 29778 candidate evaluations. Every result matched exhaustive ranking at cutoffs 0, 1 and 3. Process peak RSS including the comparison and JSON checks was 58248 KiB. Single local run, no warmup.

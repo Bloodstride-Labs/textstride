@@ -11,3 +11,10 @@ test "invalid input" {
     let bytes: Vec<u8> = [255]
     assert distance(bytes,"",2) == -1
 }
+
+test "lengths respect UTF-8 scalar boundaries" {
+    let ends: Vec<u32> = [0,2,3]
+    let out = Vec.filled<u32>(3,0)
+    assert lengths("αb",ends,mut out)==3 && out[0]==0 && out[1]==1
+    assert lengths("abc",ends,mut out)==3 && out[1]==2
+}

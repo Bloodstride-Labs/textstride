@@ -27,3 +27,13 @@ assert.deepEqual(lib.rank('cat',labels,1),[...exact,{label:'cut',index:1,distanc
 assert.throws(()=>lib.distance('x'.repeat(4097),'a'))
 
 console.log('Textstride checks passed')
+
+{
+  const items=['','a','a','α','😀','abc','a😀','zzzzzz','e\u0301','é']
+  const db=lib.index(items)
+  for(const query of items)for(const cutoff of [0,1,2,5])
+    assert.deepEqual(db.search(query,{cutoff,limit:5}).matches,lib.rank(query,items,cutoff).slice(0,5))
+  assert.ok(db.search('',{cutoff:0}).skipped>0)
+  assert.throws(()=>lib.index(['x'.repeat(4097)]))
+  assert.throws(()=>db.search('a',{limit:0}))
+}
