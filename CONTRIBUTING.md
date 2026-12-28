@@ -21,3 +21,7 @@ node tests/check.mjs
 ```
 
 Include a focused regression test and the commands you ran. Keep native algorithms in Blood. The C header records element counts and the pointer aliasing contract. Use the [verification workflow](.github/workflows/verify.yml) for the complete build and smoke tests.
+
+## Pull request requirements
+
+Use the [PR template](.github/pull_request_template.md) for every change. Include verification results and an explicit AI disclosure even when no AI was used. See the [submission rules](AGENTS.md#pull-requests).
