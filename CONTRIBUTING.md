@@ -1,5 +1,7 @@
 # Contribute to Textstride
 
+**Coding agents must read [AGENTS.md](AGENTS.md) before making changes or opening a pull request.**
+
 Start with [good first issues](https://github.com/Bloodstride-Labs/textstride/labels/good%20first%20issue) or ask in [Discussions](https://github.com/Bloodstride-Labs/textstride/discussions). Share your plan on the issue before editing. Use a topic branch on a fork and link the issue from your pull request.
 
 ## Verify a checkout
@@ -24,4 +26,4 @@ Include a focused regression test and the commands you ran. Keep native algorith
 
 ## Pull request requirements
 
-Use the [PR template](.github/pull_request_template.md) and include verification results. All authors except harshitgupta31415 must declare AI use. If assisted, list the model names on a separate `Model:` line, describe their role and explain how you checked the result. Read the [submission rules](AGENTS.md#pull-requests).
+Use the [PR template](.github/pull_request_template.md) and include verification results. All authors except harshitgupta31415 must declare AI use. If assisted, list the model names on a separate `Model:` line, describe their role and explain how you checked the result.
