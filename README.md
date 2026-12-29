@@ -4,6 +4,9 @@ Match misspelled labels using Unicode edit distance, a distance cutoff and stabl
 
 [Live example](https://bloodstride-labs.vercel.app/textstride) · [C header](textstride.h) · [Kernel](native/lib.blood) · [Contribute](CONTRIBUTING.md)
 
+**Try it offline** · [Flag ambiguous product names](examples/first-run.mjs) · [Find an open starter task](https://github.com/Bloodstride-Labs/textstride/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+-linked%3Apr+label%3A%22good+first+issue%22)
+
+Avoid silently choosing the first product when two labels are equally close. From this checkout with Node.js 22+, run `node examples/first-run.mjs`. Expect `Review bat or cot`.
 
 **[Open the workbench · Reconcile product labels](https://textstride.vercel.app/workbench/)**
 
