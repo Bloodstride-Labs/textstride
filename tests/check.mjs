@@ -73,3 +73,19 @@ console.log('Textstride checks passed')
   assert.deepEqual(r.unmatchedRight,[1])
   assert.throws(()=>lib.linkRecords(left,right,{field:'n',maxPairs:3}))
 }
+
+{
+  const records=[{id:'a',label:'Café',aliases:['Cafe','CAFE','Café Central']},
+                 {id:'b',label:'Coffee',aliases:['Café Central']}]
+  const db=lib.aliases(records)
+  records[0].aliases.length=0
+  assert.equal(db.resolve(' CAFE ').id,'a')
+  assert.equal(db.resolve('Cafe\u0301').id,'a')
+  assert.equal(db.resolve('Café Central').status,'review')
+  assert.equal(db.resolve('Cafe Central',{margin:2}).id,null)
+  assert.equal(db.resolve('other',{cutoff:0}).status,'unmatched')
+  assert.throws(()=>lib.aliases([records[0],records[0]]))
+  assert.throws(()=>db.resolve('cafe',{limit:65}))
+  const dense=lib.aliases([{id:'a',label:'cat',aliases:['bat','cot','rat']},{id:'b',label:'mat'}])
+  assert.equal(dense.resolve('hat',{limit:2}).status,'review')
+}
