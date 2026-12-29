@@ -95,3 +95,9 @@ Build `const db = api.index(labels)` and call `db.top(query,{cutoff:2,limit:5})`
 ## Link two record sets without reusing a match
 
 Call `api.linkRecords(left,right,{field:'name',block:'region',cutoff:2,margin:1})`. Both sides must have the chosen string field. An optional exact string block restricts candidates before ranking. A match must be the unique preferred choice in both directions. Ties and competing choices go to review. Results use original positions, include candidate IDs and distances and list unclaimed right rows. The comparison budget counts both directions. No records are mutated or automatically merged.
+
+## Match aliases without double-counting a candidate
+
+Create an index with <code>api.aliases([{id:'a',label:'Café',aliases:['Cafe']},{id:'b',label:'Tea'}])</code>. Call <code>index.resolve('cafe', {cutoff:2, margin:1, limit:5})</code>. It returns the canonical ID, status and distinct candidates with the original label, matching term and edit distance.
+
+Aliases are normalized for whitespace, NFC and lowercase. Blood ranks the terms. Only the strongest term per ID competes for the match. Equal scores across different IDs go to review. A missing or ambiguous match has a null ID. Use up to 15 aliases per entity, a candidate limit of 2–64 and a catalog of up to 50,000 entities within the text budget. Rebuild the index after catalog changes.
