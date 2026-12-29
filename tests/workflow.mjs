@@ -19,3 +19,6 @@ assert.equal(run({...input,aliases})[1].query,'cut')
 assert.throws(()=>run({...input,aliases:[...aliases,{...aliases[0],query:' cut '}]}))
 assert.throws(()=>run({...input,aliases,catalog:['Cot','Cat']}))
 assert.throws(()=>run({...input,aliases:[{query:'cat',index:99}]}))
+
+// Keep the README example executable from a fresh checkout.
+await import('../examples/first-run.mjs')
